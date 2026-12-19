@@ -44,7 +44,7 @@ Use the Marketplace button above or follow the manual custom-repository steps be
 4. Edit a dashboard, choose **Add card** and search for **Axle Energy Earnings Card**.
 5. Select your earnings and history entities using the visual editor.
 
-This repository is prepared for HACS custom repository distribution; it is not part of the default HACS catalogue. Do not install both a manual resource and a HACS resource.
+Installation through Marketplace as a custom Dashboard repository has been tested successfully on the author's live Home Assistant installation. It is not part of the default HACS catalogue. Do not install both a manual resource and a HACS resource.
 
 ## Manual installation
 
@@ -88,7 +88,7 @@ Type part of an entity name or ID into a search field, then select the actual en
 
 ## Testing and status
 
-Version 1.0.0 preparation. Automated local tests verify calculation and missing-data behaviour. The standalone preview uses simulated Home Assistant data. Browser smoke tests are included but could not be run here because the Chromium executable is unavailable. A live Home Assistant and HACS installation test is still required before claiming full compatibility.
+Version 1.0.0 release candidate. On 19 December 2026, the author installed the card through Marketplace as a custom Dashboard repository, confirmed that the six existing entities were automatically selected in the visual editor, checked the earnings calculations and verified the saved dashboard card in desktop Safari. Automated calculation and rendering tests also passed. The standalone preview uses simulated Home Assistant data. Mobile, manual installation and other Home Assistant configurations have not yet been tested on a live installation.
 
 Run the dependency-free tests with Node.js:
 
