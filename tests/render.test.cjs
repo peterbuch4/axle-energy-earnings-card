@@ -1,0 +1,33 @@
+const assert = require("node:assert/strict");
+const registry=new Map();
+global.HTMLElement=class {
+  attachShadow(){this.shadowRoot={innerHTML:"",children:[],querySelectorAll:()=>[]};}
+};
+global.customElements={get:key=>registry.get(key),define:(key,value)=>registry.set(key,value)};
+global.window={};
+global.document={createElement:key=>new (registry.get(key))()};
+require("../axle-energy-earnings-card.js");
+const Card=registry.get("axle-energy-earnings-card");
+const el=new Card();
+const cfg={type:"custom:axle-energy-earnings-card",title:"<script>alert(1)</script>",today_entity:"sensor.today",monthly_entity:"sensor.month",history_entity:"input_text.history"};
+el.setConfig(cfg);
+el.hass={states:{"sensor.today":{state:"2.35"},"sensor.month":{state:"12.25"},"input_text.history":{state:'{"2026-01":15}'}},config:{time_zone:"Europe/London"}};
+let html=el.shadowRoot.innerHTML;
+assert.ok(html.includes("£2.35"));
+assert.ok(html.includes("£12.25"));
+assert.ok(html.includes("Monthly Axle Earnings"));
+assert.ok(html.includes("&lt;script&gt;"));
+assert.ok(!html.includes("<script>"));
+el.hass={states:{},config:{}};
+html=el.shadowRoot.innerHTML;
+assert.ok(html.includes("Monthly history unavailable"));
+assert.ok(html.includes("—"));
+const editor=Card.getConfigElement();
+editor.setConfig(cfg);
+editor.hass={states:{"sensor.today":{state:"2.35",attributes:{friendly_name:"<img onerror=alert(1)>"}},"sensor.other":{state:"9",attributes:{friendly_name:"Other earnings"}}}};
+assert.ok(editor.shadowRoot.innerHTML.includes("sensor.today"));
+assert.ok(editor.shadowRoot.innerHTML.includes("sensor.other"));
+assert.ok(!editor.shadowRoot.innerHTML.includes("<img onerror"));
+assert.ok(editor.options("today_entity",["sensor"],"other").includes("sensor.other"));
+assert.ok(!editor.options("today_entity",["sensor"],"missing").includes("sensor.other"));
+console.log("Card rendering, configuration, unavailable-data and escaping tests passed.");
