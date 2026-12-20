@@ -1,4 +1,4 @@
-// Axle Energy Earnings Card v1.0.0
+// Axle Energy Earnings Card v1.0.1
 // Standalone Home Assistant custom card. No button-card or external dependencies.
 (() => {
   "use strict";

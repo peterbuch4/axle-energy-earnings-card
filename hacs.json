@@ -1,5 +1,6 @@
 {
   "name": "Axle Energy Earnings Card",
   "filename": "axle-energy-earnings-card.js",
-  "render_readme": true
+  "render_readme": true,
+  "country": "GB"
 }

@@ -100,7 +100,7 @@ Type part of an entity name or ID into a search field, then select the actual en
 
 ## Testing and status
 
-Version 1.0.0 release candidate. On 19 December 2026, the author installed the card through Marketplace as a custom Dashboard repository, confirmed that the six existing entities were automatically selected in the visual editor, checked the earnings calculations and verified the saved dashboard card in desktop Safari. Automated calculation and rendering tests also passed. The standalone preview uses simulated Home Assistant data. On 20 December 2026, the author also confirmed the card displays correctly on Mac and iPhone and checked live monthly and lifetime totals. Manual installation and other Home Assistant configurations have not yet been tested on a live installation.
+Version 1.0.1 — UK HACS catalogue metadata update. On 19 December 2026, the author installed the card through Marketplace as a custom Dashboard repository, confirmed that the six existing entities were automatically selected in the visual editor, checked the earnings calculations and verified the saved dashboard card in desktop Safari. Automated calculation and rendering tests also passed. The standalone preview uses simulated Home Assistant data. On 20 December 2026, the author also confirmed the card displays correctly on Mac and iPhone and checked live monthly and lifetime totals. Manual installation and other Home Assistant configurations have not yet been tested on a live installation.
 
 Run the dependency-free tests with Node.js:
 

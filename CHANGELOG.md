@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 — HACS catalogue preparation
+
+- Declare UK availability (`GB`) in HACS repository metadata.
+- No changes to card functionality.
+
 ## 1.0.0 — first release
 
 - Standalone Axle Energy earnings card, based on the original Home Assistant dashboard design.
