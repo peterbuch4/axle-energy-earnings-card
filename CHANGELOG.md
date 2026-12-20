@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 — release candidate
+## 1.0.0 — first release
 
 - Standalone Axle Energy earnings card, based on the original Home Assistant dashboard design.
 - Three earnings figures, rolling monthly chart, best month and average completed-month earnings.
