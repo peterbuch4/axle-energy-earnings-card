@@ -6,6 +6,18 @@ A standalone [interactive preview](preview.html) is included. Download the HTML 
 
 *Illustrative data only. This card is an independent community project, not affiliated with or endorsed by Axle Energy.*
 
+## Screenshots
+
+Illustrative desktop and mobile-style previews using fictional earnings and the card’s actual monthly chart calculations.
+
+### Desktop view
+
+![Axle Energy Earnings Card showing daily, monthly and lifetime earnings, the monthly bar chart, best month and average completed month](docs/card-preview.png)
+
+### Compact view
+
+<img src="docs/mobile-preview.png" alt="Compact Axle Energy Earnings Card preview" width="350">
+
 ## Features
 
 - Today's earnings, alongside optional upcoming or active event information.
