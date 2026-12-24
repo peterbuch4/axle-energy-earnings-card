@@ -1,4 +1,4 @@
-// Axle Energy Earnings Card v1.0.1
+// Axle Energy Earnings Card v1.0.2
 // Standalone Home Assistant custom card. No button-card or external dependencies.
 (() => {
   "use strict";
@@ -164,6 +164,67 @@
     @container(max-width:370px){.amount{font-size:clamp(16px,6cqw,23px)}.caption{font-size:11px}.metric+.metric{padding-left:8px}.metrics{gap:7px}.stat .amount{font-size:19px}.stat{padding:8px}.chart-scroll svg{min-width:300px;max-height:none}}
     @container(max-width:280px){.metrics{grid-template-columns:1fr}.metric+.metric{border-left:0;border-top:1px solid rgba(255,152,0,.22);padding:8px 0 0}.stats{grid-template-columns:1fr}}
   `;
+
+function patchAxleMarkup(root, markup) {
+  if (!root.__stableMarkupCache) {
+    Object.defineProperty(root, '__stableMarkupCache', { value: { html: null }, configurable: true });
+  }
+  const cache = root.__stableMarkupCache;
+  if (cache.html === markup) return;
+  const template = document.createElement('template');
+  template.innerHTML = markup;
+  const sameKind = (a, b) => a && b && a.nodeType === b.nodeType &&
+    (a.nodeType !== 1 || (a.localName === b.localName && a.namespaceURI === b.namespaceURI));
+  function syncNode(current, desired) {
+    if (current.nodeType !== 1) {
+      if (current.nodeValue !== desired.nodeValue) current.nodeValue = desired.nodeValue;
+      return;
+    }
+    for (const attr of Array.from(current.attributes)) {
+      // Native details is user-controlled; HA custom elements may own extra attributes.
+      if ((current.localName === 'details' && attr.name === 'open') ||
+          (current.localName.includes('-') && !desired.hasAttributeNS(attr.namespaceURI, attr.localName))) continue;
+      if (!desired.hasAttributeNS(attr.namespaceURI, attr.localName)) {
+        current.removeAttributeNS(attr.namespaceURI, attr.localName);
+      }
+    }
+    for (const attr of Array.from(desired.attributes)) {
+      if (current.getAttributeNS(attr.namespaceURI, attr.localName) !== attr.value) {
+        current.setAttributeNS(attr.namespaceURI, attr.name, attr.value);
+      }
+    }
+    syncChildren(current, desired);
+  }
+  function syncChildren(current, desired) {
+    const children = Array.from(desired.childNodes);
+    let node = current.firstChild;
+    for (const next of children) {
+      if (sameKind(node, next)) {
+        syncNode(node, next);
+        node = node.nextSibling;
+      } else {
+        // Reuse a later matching node (for example an open Predbat details panel).
+        let match = node;
+        while (match && !sameKind(match, next)) match = match.nextSibling;
+        if (match) {
+          current.insertBefore(match, node);
+          syncNode(match, next);
+          node = match.nextSibling;
+        } else {
+          current.insertBefore(next.cloneNode(true), node);
+        }
+      }
+    }
+    while (node) {
+      const following = node.nextSibling;
+      node.remove();
+      node = following;
+    }
+  }
+  syncChildren(root, template.content);
+  cache.html = markup;
+}
+
   class AxleCard extends HTMLElement {
     constructor(){ super(); this.attachShadow({mode:"open"}); }
     static getConfigElement(){ return document.createElement(EDITOR); }
@@ -185,10 +246,10 @@
         return `<div class="metric">${entity && this._hass.states[entity] ? `<button class="metric-button" data-entity="${esc(entity)}" aria-label="${esc(label)}: ${pounds(value)}. More information">${content}</button>`:content}</div>`;
       };
       const stat=(label,value)=>`<div class="stat"><div class="caption">${esc(label)}</div><div class="amount">${pounds(value)}</div></div>`;
-      this.shadowRoot.innerHTML=`<style>${STYLE}</style><ha-card><div class="header"><svg class="bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21h-1l1-7H5l8-11h1l-1 7h6z"/></svg><span>${esc(this._config.title||DEFAULTS.title)}</span></div><div class="metrics">${metric("Today's Earnings",data.today,data.event,this._config.today_entity)}${metric("Monthly Earnings",data.monthly,data.month+" · Estimated",this._config.monthly_entity)}${metric("Lifetime Earnings",data.lifetime,"Includes current estimate")}</div><div class="divider"></div><div class="chart-title">Monthly Axle Earnings · Last 12 months</div>${data.notice?`<div class="notice" role="status">${esc(data.notice)}</div>`:""}${chart(data)}<div class="divider lower"></div><div class="stats">${stat("Best Month"+(data.best?" · "+monthFull(data.best[0])+(data.best[0]===data.current?" (est.)":""):""),data.best?.[1])}${stat("Average Completed Month",data.average)}</div><div class="footer">Recorded earnings · Estimates until reconciled · Referral excluded</div></ha-card>`;
-      this.shadowRoot.querySelectorAll("button[data-entity]").forEach(button=>button.addEventListener("click",()=>{
+      patchAxleMarkup(this.shadowRoot, `<style>${STYLE}</style><ha-card><div class="header"><svg class="bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21h-1l1-7H5l8-11h1l-1 7h6z"/></svg><span>${esc(this._config.title||DEFAULTS.title)}</span></div><div class="metrics">${metric("Today's Earnings",data.today,data.event,this._config.today_entity)}${metric("Monthly Earnings",data.monthly,data.month+" · Estimated",this._config.monthly_entity)}${metric("Lifetime Earnings",data.lifetime,"Includes current estimate")}</div><div class="divider"></div><div class="chart-title">Monthly Axle Earnings · Last 12 months</div>${data.notice?`<div class="notice" role="status">${esc(data.notice)}</div>`:""}${chart(data)}<div class="divider lower"></div><div class="stats">${stat("Best Month"+(data.best?" · "+monthFull(data.best[0])+(data.best[0]===data.current?" (est.)":""):""),data.best?.[1])}${stat("Average Completed Month",data.average)}</div><div class="footer">Recorded earnings · Estimates until reconciled · Referral excluded</div></ha-card>`);
+      this.shadowRoot.querySelectorAll("button[data-entity]").forEach(button=>{button.onclick=()=>{
         this.dispatchEvent(new CustomEvent("hass-more-info",{detail:{entityId:button.dataset.entity},bubbles:true,composed:true}));
-      }));
+      };});
     }
   }
   class AxleEditor extends HTMLElement {
@@ -227,3 +288,4 @@
   // Expose pure functions only for the standalone Node test harness.
   if(typeof module!=="undefined" && module.exports)module.exports={derive,historyFrom,parseMoney,localMonthKey,chart};
 })();
+
