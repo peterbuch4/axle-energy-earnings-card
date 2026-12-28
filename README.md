@@ -16,7 +16,7 @@ Illustrative desktop and mobile-style previews using fictional earnings and the 
 
 ### Compact view
 
-<img src="docs/mobile-preview.png" alt="Compact Axle Energy Earnings Card preview" width="350">
+![Compact Axle Energy Earnings Card preview](https://raw.githubusercontent.com/peterbuch4/axle-energy-earnings-card/main/docs/mobile-preview.png)
 
 ## Features
 
