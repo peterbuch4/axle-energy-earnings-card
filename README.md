@@ -44,19 +44,18 @@ Optional: sensors for event status, start and end time. You can leave these blan
 
 Exclude referral payments and unrelated export revenue from all three sources. Reconcile estimates against your Axle account. See the [step-by-step setup guide](examples/README.md) if you do not yet have financial entities.
 
-## Install via Home Assistant Marketplace (HACS custom repository)
+## Install via Home Assistant Marketplace (HACS)
 
 [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=peterbuch4&repository=axle-energy-earnings-card&category=plugin)
 
-Use the Marketplace button above or follow the manual custom-repository steps below.
+This repository is included in the default HACS catalogue. No custom repository needs to be added.
 
-1. In Home Assistant, open HACS and select the custom repositories menu.
-2. Add `https://github.com/peterbuch4/axle-energy-earnings-card` as a **Dashboard** repository.
-3. Download the card and refresh your dashboard/browser.
-4. Edit a dashboard, choose **Add card** and search for **Axle Energy Earnings Card**.
-5. Select your earnings and history entities using the visual editor.
+1. Open Home Assistant Marketplace (HACS) and search for **Axle Energy Earnings Card**, or use the button above.
+2. Download the card and refresh your dashboard/browser.
+3. Edit a dashboard, choose **Add card** and search for **Axle Energy Earnings Card**.
+4. Select your earnings and history entities using the visual editor.
 
-Installation through Marketplace as a custom Dashboard repository has been tested successfully on the author's live Home Assistant installation. It is not part of the default HACS catalogue. Do not install both a manual resource and a HACS resource.
+Installation through Marketplace has been tested successfully on the author's live Home Assistant installation. Do not install both a manual resource and a HACS resource.
 
 ## Manual installation
 
