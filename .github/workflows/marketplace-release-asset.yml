@@ -1,0 +1,57 @@
+name: Attach Marketplace release asset
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/marketplace-release-asset.yml'
+  release:
+    types: [published]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: marketplace-release-asset
+  cancel-in-progress: false
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+      ASSET_PATH: axle-energy-earnings-card.js
+    steps:
+      - name: Attach missing asset from the exact release tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "$RELEASE_TAG" ]]; then
+            release="$(gh release view --repo "$GH_REPO" "$RELEASE_TAG" --json tagName,isDraft,isPrerelease,assets)"
+          else
+            release="$(gh release view --repo "$GH_REPO" --json tagName,isDraft,isPrerelease,assets)"
+          fi
+          if jq -e '.isDraft or .isPrerelease' <<< "$release" >/dev/null; then
+            echo "Skipping non-stable release"
+            exit 0
+          fi
+          tag="$(jq -er '.tagName' <<< "$release")"
+          name="$(basename "$ASSET_PATH")"
+          if jq -e --arg name "$name" '.assets | any(.name == $name)' <<< "$release" >/dev/null; then
+            echo "Asset already present; preserving its download count"
+            exit 0
+          fi
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          gh api --method GET -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/$ASSET_PATH" -f ref="$tag" > "$tmp/$name"
+          test -s "$tmp/$name"
+          node --check "$tmp/$name"
+          gh release upload --repo "$GH_REPO" "$tag" "$tmp/$name"
+          gh release view --repo "$GH_REPO" "$tag" --json assets | jq -e --arg name "$name" '.assets | any(.name == $name)'
